@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ustoz AI — BSB va CHSB Yordamchisi</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Marked.js for clean Markdown formatting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- KaTeX for crisp mathematical, physics, and chemistry formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        skybrand: {
+                            50: '#f2f7fc',
+                            100: '#e1eef9',
+                            200: '#c3dcf3',
+                            300: '#98c3ea',
+                            400: '#6FA8DC',
+                            500: '#4d8ec9',
+                            600: '#3772ab',
+                            700: '#2d5c8b',
+                        },
+                        warmaccent: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    boxShadow: {
+                        soft: '0 6px 24px -4px rgba(111, 168, 220, 0.2)',
+                        card: '0 10px 30px -8px rgba(15, 23, 42, 0.06)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #f4f8fc;
+            color: #1e293b;
+        }
+
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Markdown prose inside AI bubbles */
+        .ai-prose h1, .ai-prose h2, .ai-prose h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 0.7rem;
+            margin-bottom: 0.35rem;
+        }
+        .ai-prose h3 {
+            font-size: 1.05rem;
+        }
+        .ai-prose p {
+            margin-bottom: 0.55rem;
+            line-height: 1.65;
+        }
+        .ai-prose p:last-child {
+            margin-bottom: 0;
+        }
+        .ai-prose ul, .ai-prose ol {
+            margin-left: 1.25rem;
+            margin-bottom: 0.65rem;
+        }
+        .ai-prose ul {
+            list-style-type: disc;
+        }
+        .ai-prose ol {
+            list-style-type: decimal;
+        }
+        .ai-prose li {
+            margin-bottom: 0.25rem;
+            line-height: 1.6;
+        }
+        .ai-prose strong {
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        .ai-prose blockquote {
+            border-left: 3px solid #6FA8DC;
+            padding-left: 0.8rem;
+            color: #475569;
+            margin: 0.55rem 0;
+        }
+
+        /* KaTeX formula block styling */
+        .katex-display {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.7rem 1rem;
+            margin: 0.65rem 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .katex {
+            font-size: 1.06em;
+            color: #0f172a;
+        }
+
+        /* Typing indicator animation */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Tab panel transition */
+        .tab-panel {
+            animation: panelFadeIn 0.22s ease-out;
+        }
+
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-skybrand-200 selection:text-skybrand-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-skybrand-100 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-skybrand-400 to-skybrand-600 flex items-center justify-center text-white shadow-soft shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 tracking-tight truncate">
+                            Ustoz <span class="text-skybrand-500">AI</span>
+                        </h1>
+                        <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-skybrand-50 text-skybrand-600 border border-skybrand-200/70">
+                            5–11 sinf • BSB & CHSB
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block truncate">Barcha fanlar, formulalar, testlar va dars tayyorlash yordamchisi</p>
+                </div>
+            </div>
+
+            <!-- Main Navigation Tabs -->
+            <nav class="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70 shrink-0" role="tablist" aria-label="Asosiy bo'limlar">
+                <button type="button" onclick="switchTab('chat')" id="tab-btn-chat" role="tab" aria-selected="true"
+                    class="tab-btn flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-skybrand-600 shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <span>AI Ustoz</span>
+                </button>
+
+                <button type="button" onclick="switchTab('quiz')" id="tab-btn-quiz" role="tab" aria-selected="false"
+                    class="tab-btn flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <span>Tezkor Test</span>
+                </button>
+
+                <button type="button" onclick="switchTab('focus')" id="tab-btn-focus" role="tab" aria-selected="false"
+                    class="tab-btn flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Taymer & Maslahat</span>
+                    <span class="sm:hidden">Taymer</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col">
+
+        <!-- ======================================================= -->
+        <!-- 1. AI USTOZ CHAT SECTION                                -->
+        <!-- ======================================================= -->
+        <section id="panel-chat" class="tab-panel flex-1 flex flex-col bg-white rounded-3xl shadow-card border border-skybrand-100 overflow-hidden min-h-[calc(100vh-7.5rem)]">
+            <!-- Mode, Grade & Subject Controls -->
+            <div class="bg-gradient-to-r from-skybrand-50 via-white to-skybrand-50/50 px-4 sm:px-6 py-3 border-b border-slate-100 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <!-- Assessment Mode Selector -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                        <button type="button" onclick="setExamMode('BSB')" data-exam="BSB"
+                            class="exam-chip px-3 py-1 rounded-lg text-xs font-bold bg-skybrand-400 text-white shadow-sm transition-all">
+                            BSB
+                        </button>
+                        <button type="button" onclick="setExamMode('CHSB')" data-exam="CHSB"
+                            class="exam-chip px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                            CHSB
+                        </button>
+                        <button type="button" onclick="setExamMode('Uy vazifasi')" data-exam="Uy vazifasi"
+                            class="exam-chip px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                            Uy vazifasi
+                        </button>
+                    </div>
+
+                    <!-- Grade Selector & Clear Chat Button -->
+                    <div class="flex items-center gap-2 ml-auto">
+                        <label for="grade-select" class="sr-only">Sinfni tanlang</label>
+                        <select id="grade-select" onchange="handleGradeChange(this.value)"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 focus:border-skybrand-400 outline-none shadow-sm">
+                            <option value="5-sinf">5-sinf</option>
+                            <option value="6-sinf">6-sinf</option>
+                            <option value="7-sinf">7-sinf</option>
+                            <option value="8-sinf" selected>8-sinf</option>
+                            <option value="9-sinf">9-sinf</option>
+                            <option value="10-sinf">10-sinf</option>
+                            <option value="11-sinf">11-sinf</option>
+                        </select>
+
+                        <button type="button" onclick="clearChat()" title="Suhbatni tozalash"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/70 bg-white transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            <span class="hidden sm:inline">Tozalash</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subject Selector Chips -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider shrink-0 mr-1">Fan:</span>
+                    <button type="button" onclick="setSubject('Barcha fanlar')" data-subject="Barcha fanlar"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-skybrand-400 text-white shadow-sm transition-all shrink-0">
+                        Barcha fanlar
+                    </button>
+                    <button type="button" onclick="setSubject('Matematika')" data-subject="Matematika"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Matematika
+                    </button>
+                    <button type="button" onclick="setSubject('Fizika')" data-subject="Fizika"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Fizika
+                    </button>
+                    <button type="button" onclick="setSubject('Kimyo')" data-subject="Kimyo"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Kimyo
+                    </button>
+                    <button type="button" onclick="setSubject('Biologiya')" data-subject="Biologiya"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Biologiya
+                    </button>
+                    <button type="button" onclick="setSubject('Tarix')" data-subject="Tarix"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Tarix
+                    </button>
+                    <button type="button" onclick="setSubject('Ona tili va adabiyot')" data-subject="Ona tili va adabiyot"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Ona tili
+                    </button>
+                    <button type="button" onclick="setSubject('Ingliz tili')" data-subject="Ingliz tili"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Ingliz tili
+                    </button>
+                    <button type="button" onclick="setSubject('Geografiya')" data-subject="Geografiya"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Geografiya
+                    </button>
+                    <button type="button" onclick="setSubject('Informatika')" data-subject="Informatika"
+                        class="subject-chip px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-skybrand-400 transition-all shrink-0">
+                        Informatika
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-slate-50/40">
+                <!-- Welcome Screen -->
+                <div id="welcome-screen" class="max-w-2xl mx-auto my-2 sm:my-5 text-center space-y-5">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-skybrand-100 text-skybrand-600 mx-auto">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-800">
+                            BSB, CHSB va uy vazifalariga aniq javoblar
+                        </h2>
+                        <p class="text-slate-600 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
+                            Savol matnini yozing yoki savol rasmini yuklang (yoki <strong>Ctrl+V</strong> bilan tashlang). Javoblar <strong>Berilgan → Formula → Yechim → Aniq javob</strong> tartibida va chiroyli formulalar bilan chiqadi.
+                        </p>
+                    </div>
+
+                    <!-- Quick Prompt Chips -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pt-1">
+                        <button type="button" onclick="sendQuickPrompt('Kimyo: H2O nima? Uning formulasi, molyar massasi va asosiy xossalarini tushuntirib bering.')"
+                            class="group p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-skybrand-400 hover:shadow-soft transition-all flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center shrink-0 font-bold text-xs group-hover:bg-skybrand-400 group-hover:text-white transition-colors">
+                                H₂O
+                            </span>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-800 group-hover:text-skybrand-600 transition-colors">Kimyo: H₂O nima?</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Formula, molyar massa va xossalari</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="sendQuickPrompt('Fizika: s = 120 km, t = 2 soat bo‘lsa, tezlik v ni toping.')"
+                            class="group p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-skybrand-400 hover:shadow-soft transition-all flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center shrink-0 font-bold text-xs group-hover:bg-skybrand-400 group-hover:text-white transition-colors">
+                                v
+                            </span>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-800 group-hover:text-skybrand-600 transition-colors">Fizika: s = 120 km, t = 2 soat</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Harakat formulasi va hisoblash</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="sendQuickPrompt('Matematika: x^2 - 5x + 6 = 0 kvadrat tenglamani yeching.')"
+                            class="group p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-skybrand-400 hover:shadow-soft transition-all flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center shrink-0 font-bold text-xs group-hover:bg-skybrand-400 group-hover:text-white transition-colors">
+                                x²
+                            </span>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-800 group-hover:text-skybrand-600 transition-colors">Algebra: x² - 5x + 6 = 0</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Diskriminant va ildizlar yechimi</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="sendQuickPrompt('BSB Geometriya: To‘g‘ri burchakli uchburchakning katetlari 6 sm va 8 sm. Gipotenuzasi va yuzini toping.')"
+                            class="group p-3.5 rounded-2xl bg-white border border-slate-200/90 hover:border-skybrand-400 hover:shadow-soft transition-all flex items-start gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center shrink-0 font-bold text-xs group-hover:bg-skybrand-400 group-hover:text-white transition-colors">
+                                Δ
+                            </span>
+                            <div>
+                                <div class="font-semibold text-sm text-slate-800 group-hover:text-skybrand-600 transition-colors">BSB Geometriya masalasi</div>
+                                <div class="text-xs text-slate-500 mt-0.5">Pifagor teoremasi va yuza</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="p-3 sm:p-4 bg-white border-t border-slate-100">
+                <!-- Image Attachment Preview -->
+                <div id="image-preview-wrapper" class="hidden max-w-4xl mx-auto mb-2.5">
+                    <div class="inline-flex items-center gap-3 bg-skybrand-50 border border-skybrand-200 rounded-2xl p-2 pr-3">
+                        <img id="image-preview-thumb" src="" alt="Yuklangan savol rasmi" class="w-12 h-12 object-cover rounded-xl border border-white shadow-sm">
+                        <div class="text-xs">
+                            <div class="font-semibold text-slate-800">Rasm biriktirildi</div>
+                            <div class="text-slate-500">Savol yuborilganda tahlil qilinadi</div>
+                        </div>
+                        <button type="button" onclick="removeAttachedImage()" title="Rasmni olib tashlash"
+                            class="p-1.5 rounded-lg bg-white text-slate-500 hover:text-rose-600 shadow-sm transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <form id="chat-form" onsubmit="handleChatSubmit(event)"
+                    class="max-w-4xl mx-auto relative flex items-end gap-2 bg-slate-50 border border-slate-200 focus-within:border-skybrand-400 focus-within:ring-4 focus-within:ring-skybrand-100 rounded-2xl p-2 transition-all">
+                    <input type="file" id="image-upload-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+
+                    <button type="button" onclick="triggerImagePicker()" title="Rasm yoki skrinshot yuklash"
+                        class="p-3 rounded-xl bg-white hover:bg-skybrand-50 text-slate-600 hover:text-skybrand-600 border border-slate-200/80 transition-all flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </button>
+
+                    <textarea id="chat-input" rows="1" placeholder="BSB/CHSB savolini yozing yoki rasm yuklang (Ctrl+V)..."
+                        class="flex-1 bg-transparent border-0 focus:ring-0 resize-none py-2 px-2 text-sm sm:text-base text-slate-800 placeholder-slate-400 max-h-36 outline-none"
+                        oninput="autoResizeTextarea(this)" onkeydown="handleEnterKey(event)" onpaste="handlePasteImage(event)"></textarea>
+
+                    <button type="submit" id="send-btn" title="Yuborish"
+                        class="p-3 rounded-xl bg-skybrand-400 hover:bg-skybrand-500 active:scale-95 disabled:opacity-50 disabled:pointer-events-none text-white font-semibold shadow-sm transition-all flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                    </button>
+                </form>
+                <p class="text-[11px] text-center text-slate-400 mt-2">
+                    Enter — yuborish • Shift+Enter — yangi qator • Ctrl+V — skrinshot qo'shish
+                </p>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 2. TEZKOR TEST GENERATOR SECTION                        -->
+        <!-- ======================================================= -->
+        <section id="panel-quiz" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-skybrand-100">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-skybrand-50 text-skybrand-600 mb-3">
+                        5 savollik test ustaxonasi
+                    </span>
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-800">AI Tezkor Test Generator</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-1.5">
+                        Istalgan mavzu va qiyinlik darajasini tanlang — 5 ta test savoli tuziladi, natijangiz hisoblanadi va har bir javobga izoh beriladi.
+                    </p>
+                </div>
+
+                <form id="quiz-form" onsubmit="generateQuiz(event)" class="mt-6 grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-7">
+                        <label for="quiz-topic" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Mavzu nomi</label>
+                        <input type="text" id="quiz-topic" required placeholder="Masalan: Kvadrat tenglamalar, Fotosintez, Amir Temur..."
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-400 focus:ring-4 focus:ring-skybrand-100 outline-none text-sm sm:text-base transition-all">
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="quiz-difficulty" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Qiyinlik darajasi</label>
+                        <select id="quiz-difficulty"
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-skybrand-400 focus:ring-4 focus:ring-skybrand-100 outline-none text-sm sm:text-base transition-all">
+                            <option value="Oson (5–6 sinf)">Oson (5–6 sinf)</option>
+                            <option value="O'rtacha (7–9 sinf)" selected>O'rtacha (7–9 sinf)</option>
+                            <option value="Qiyin (10–11 sinf / BSB-CHSB)">Qiyin (10–11 sinf)</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2 flex items-end">
+                        <button type="submit" id="generate-quiz-btn"
+                            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-skybrand-400 to-skybrand-600 hover:from-skybrand-500 hover:to-skybrand-700 disabled:opacity-60 text-white font-semibold text-sm sm:text-base shadow-soft active:scale-95 transition-all flex items-center justify-center">
+                            Test tuzish
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Sample Topic Suggestions -->
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-400">Tayyor mavzular:</span>
+                    <button type="button" onclick="fillQuizTopic('Fotosintez va nafas olish')" class="text-xs px-3 py-1 rounded-full bg-slate-100 hover:bg-skybrand-50 hover:text-skybrand-600 text-slate-600 transition-colors">Fotosintez</button>
+                    <button type="button" onclick="fillQuizTopic('Kvadrat tenglamalar va formulalar')" class="text-xs px-3 py-1 rounded-full bg-slate-100 hover:bg-skybrand-50 hover:text-skybrand-600 text-slate-600 transition-colors">Kvadrat tenglamalar</button>
+                    <button type="button" onclick="fillQuizTopic('Mexanik harakat va tezlik')" class="text-xs px-3 py-1 rounded-full bg-slate-100 hover:bg-skybrand-50 hover:text-skybrand-600 text-slate-600 transition-colors">Mexanik harakat</button>
+                    <button type="button" onclick="fillQuizTopic('Amir Temur va Temuriylar davri')" class="text-xs px-3 py-1 rounded-full bg-slate-100 hover:bg-skybrand-50 hover:text-skybrand-600 text-slate-600 transition-colors">Amir Temur davri</button>
+                </div>
+            </div>
+
+            <!-- Quiz Loading Spinner -->
+            <div id="quiz-loading" class="hidden bg-white rounded-3xl p-10 shadow-card border border-skybrand-100 text-center space-y-3">
+                <div class="w-11 h-11 border-4 border-skybrand-200 border-t-skybrand-500 rounded-full animate-spin mx-auto"></div>
+                <h3 class="font-display font-bold text-lg text-slate-800">Test savollari tayyorlanmoqda...</h3>
+                <p class="text-sm text-slate-500">5 ta test savoli va javob izohlari tuzilmoqda.</p>
+            </div>
+
+            <!-- Quiz Questions Container -->
+            <div id="quiz-container" class="hidden space-y-5"></div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 3. POMODORO TAYMER & MASLAHATLAR SECTION                -->
+        <!-- ======================================================= -->
+        <section id="panel-focus" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Pomodoro Timer Card -->
+            <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-skybrand-100 flex flex-col items-center justify-between text-center">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-skybrand-50 text-skybrand-600">
+                        Pomodoro Taymer
+                    </span>
+                    <div class="flex bg-slate-100 p-1 rounded-xl">
+                        <button type="button" onclick="setTimerMode('study')" id="timer-mode-study"
+                            class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-skybrand-600 shadow-sm transition-all">
+                            Dars (25 daq)
+                        </button>
+                        <button type="button" onclick="setTimerMode('break')" id="timer-mode-break"
+                            class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                            Tanaffus (5 daq)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Circular Progress Display -->
+                <div class="my-8 relative flex items-center justify-center">
+                    <svg class="w-56 h-56 sm:w-64 sm:h-64 transform -rotate-90" viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="102" stroke="#e2e8f0" stroke-width="10" fill="transparent" />
+                        <circle id="timer-progress-ring" cx="120" cy="120" r="102" stroke="#6FA8DC" stroke-width="10"
+                            stroke-linecap="round" fill="transparent"
+                            stroke-dasharray="640.88" stroke-dashoffset="0"
+                            class="transition-all duration-500" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="timer-display" class="font-display font-extrabold text-5xl sm:text-6xl text-slate-800 tracking-tight">25:00</span>
+                        <span id="timer-status-text" class="text-xs sm:text-sm font-medium text-skybrand-600 mt-1">Diqqatni jamlash vaqti</span>
+                    </div>
+                </div>
+
+                <!-- Timer Control Buttons -->
+                <div class="flex items-center gap-3 w-full max-w-xs">
+                    <button type="button" onclick="toggleTimer()" id="timer-toggle-btn"
+                        class="flex-1 py-3.5 px-6 rounded-2xl bg-skybrand-400 hover:bg-skybrand-500 text-white font-semibold shadow-soft active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <svg id="timer-play-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                        </svg>
+                        <span id="timer-toggle-text">Boshlash</span>
+                    </button>
+
+                    <button type="button" onclick="resetTimer()" title="Qayta boshlash"
+                        class="p-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 active:scale-95 transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 w-full flex items-center justify-between text-xs text-slate-500">
+                    <span>Yakunlangan dars sessiyalari:</span>
+                    <span id="completed-sessions" class="font-bold text-skybrand-600 bg-skybrand-50 px-2.5 py-1 rounded-lg">0 ta dars</span>
+                </div>
+            </div>
+
+            <!-- Study Tips Card -->
+            <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-skybrand-100 space-y-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-skybrand-50 text-skybrand-600 mb-2">
+                        O'qish samaradorligi
+                    </span>
+                    <h2 class="font-display font-bold text-2xl text-slate-800">BSB va CHSBga tayyorlanish maslahatlari</h2>
+                    <p class="text-sm text-slate-500 mt-1">Mavzularni tez va mustahkam o'zlashtirish uchun foydali usullar:</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="p-4 rounded-2xl bg-skybrand-50/70 border border-skybrand-100 flex gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-white text-skybrand-600 font-bold flex items-center justify-center shrink-0 shadow-sm">1</div>
+                        <div>
+                            <h3 class="font-semibold text-sm text-slate-800">Formulani ma'nosi bilan eslab qoling</h3>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Har bir kattalikning o'lchov birligini tekshiring va formulani kamida 3 ta turli sonli misolda qo'llab ko'ring.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-white text-skybrand-600 font-bold flex items-center justify-center shrink-0 shadow-sm">2</div>
+                        <div>
+                            <h3 class="font-semibold text-sm text-slate-800">25 daqiqa diqqat + 5 daqiqa dam</h3>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Uzoq tanaffussiz o'qish charchoq chaqiradi. 25 daqiqa darsdan keyin 5 daqiqa turib harakatlaning va ko'zlarga dam bering.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-skybrand-50/70 border border-skybrand-100 flex gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-white text-skybrand-600 font-bold flex items-center justify-center shrink-0 shadow-sm">3</div>
+                        <div>
+                            <h3 class="font-semibold text-sm text-slate-800">O'zingizni Tezkor Testda sinang</h3>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Mavzuni o'qib bo'lgach, darhol "Tezkor Test" bo'limida 5 ta savol ishlang va xato qilgan joylaringizning izohini o'qing.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex gap-3.5">
+                        <div class="w-9 h-9 rounded-xl bg-white text-skybrand-600 font-bold flex items-center justify-center shrink-0 shadow-sm">4</div>
+                        <div>
+                            <h3 class="font-semibold text-sm text-slate-800">Yechim ketma-ketligini yozing</h3>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                BSB va CHSB da faqat javob emas, balki <strong>Berilgan → Formula → Yechim → Javob</strong> bosqichlari aniq bo'lishi muhim.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. APPLICATION STATE & GEMINI CONFIGURATION
+        // =========================================================================
+        const apiKey = "";
+        const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-3-flash-preview"];
+
+        const appState = {
+            examMode: "BSB",
+            grade: "8-sinf",
+            subject: "Barcha fanlar",
+            attachedImageBase64: null,
+            attachedImageMimeType: null,
+            chatHistory: [],
+            isGenerating: false,
+            quizData: [],
+            quizAnswers: {},
+            timerMode: "study",
+            totalSeconds: 25 * 60,
+            remainingSeconds: 25 * 60,
+            timerId: null,
+            isTimerRunning: false,
+            completedSessions: 0
+        };
+
+        // Configure Marked safely
+        if (typeof marked !== "undefined") {
+            marked.setOptions({
+                breaks: true,
+                gfm: true
+            });
+        }
+
+        // =========================================================================
+        // 2. UI HELPERS, MARKDOWN & KATEX FORMULA RENDERING
+        // =========================================================================
+        function showToast(message, type = "info") {
+            try {
+                const container = document.getElementById("toast-container");
+                if (!container) return;
+
+                const toast = document.createElement("div");
+                const styleMap = {
+                    info: "bg-slate-800 text-white",
+                    success: "bg-skybrand-600 text-white",
+                    error: "bg-rose-600 text-white"
+                };
+
+                toast.className = `${styleMap[type] || styleMap.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+                toast.textContent = message;
+
+                container.appendChild(toast);
+                requestAnimationFrame(() => {
+                    toast.classList.remove("opacity-0", "translate-y-2");
+                });
+
+                setTimeout(() => {
+                    toast.classList.add("opacity-0", "translate-y-2");
+                    setTimeout(() => {
+                        if (toast.parentNode) toast.parentNode.removeChild(toast);
+                    }, 300);
+                }, 2800);
+            } catch (_) {
+                // Ignore toast DOM errors
+            }
+        }
+
+        function switchTab(tabName) {
+            try {
+                ["chat", "quiz", "focus"].forEach((name) => {
+                    const panel = document.getElementById(`panel-${name}`);
+                    const btn = document.getElementById(`tab-btn-${name}`);
+
+                    if (panel) {
+                        if (name === tabName) panel.classList.remove("hidden");
+                        else panel.classList.add("hidden");
+                    }
+
+                    if (btn) {
+                        const isSelected = name === tabName;
+                        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+                        if (isSelected) {
+                            btn.classList.remove("text-slate-600");
+                            btn.classList.add("bg-white", "text-skybrand-600", "shadow-sm");
+                        } else {
+                            btn.classList.remove("bg-white", "text-skybrand-600", "shadow-sm");
+                            btn.classList.add("text-slate-600");
+                        }
+                    }
+                });
+            } catch (_) {
+                showToast("Bo'limni almashtirishda muammo yuz berdi", "error");
+            }
+        }
+
+        // Clean stray '$' characters while preserving valid LaTeX $...$ and $$...$$ blocks
+        function cleanMathAndDelimiters(rawText) {
+            let text = String(rawText || "");
+            const tokens = [];
+
+            // Protect block math $$...$$
+            text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, inner) => {
+                const cleanedInner = inner.trim();
+                tokens.push(`$$${cleanedInner}$$`);
+                return `@@MATH_SAFE_${tokens.length - 1}@@`;
+            });
+
+            // Protect valid inline math $...$ (non-empty, single line, not trailing currency like "10$")
+            text = text.replace(/(^|[\s(>\[{=:—–-])\$([^\n$]+?)\$(?=[\s).,;:!?\]}<—–-]|$)/g, (_, prefix, inner) => {
+                const trimmed = inner.trim();
+                if (!trimmed) return prefix;
+                tokens.push(`$${trimmed}$`);
+                return `${prefix}@@MATH_SAFE_${tokens.length - 1}@@`;
+            });
+
+            // Strip any remaining unmatched/stray '$' characters (e.g. "10$" or "$10")
+            text = text.replace(/\$/g, "");
+
+            // Restore valid math blocks
+            text = text.replace(/@@MATH_SAFE_(\d+)@@/g, (_, idx) => {
+                const i = Number(idx);
+                return Object.prototype.hasOwnProperty.call(tokens, i) ? tokens[i] : "";
+            });
+
+            return text;
+        }
+
+        // Strip any leftover raw '$' in text nodes after KaTeX rendering
+        function stripStrayDollarsFromDOM(container) {
+            if (!container) return;
+            try {
+                const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+                let node = walker.nextNode();
+                while (node) {
+                    if (node.nodeValue && node.nodeValue.includes("$")) {
+                        let insideKatex = false;
+                        let parent = node.parentElement;
+                        while (parent && parent !== container) {
+                            if (parent.classList && (parent.classList.contains("katex") || parent.classList.contains("katex-display"))) {
+                                insideKatex = true;
+                                break;
+                            }
+                            parent = parent.parentElement;
+                        }
+                        if (!insideKatex) {
+                            node.nodeValue = node.nodeValue.replace(/\$/g, "");
+                        }
+                    }
+                    node = walker.nextNode();
+                }
+            } catch (_) {
+                // Ignore DOM walker errors
+            }
+        }
+
+        // Render KaTeX formulas cleanly without exposing raw LaTeX delimiters
+        function renderKaTeXInElement(container) {
+            if (!container) return;
+            try {
+                if (typeof renderMathInElement === "function") {
+                    renderMathInElement(container, {
+                        delimiters: [
+                            { left: "$$", right: "$$", display: true },
+                            { left: "$", right: "$", display: false },
+                            { left: "\\[", right: "\\]", display: true },
+                            { left: "\\(", right: "\\)", display: false }
+                        ],
+                        throwOnError: false,
+                        strict: false
+                    });
+                } else if (typeof katex !== "undefined") {
+                    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+                    const nodes = [];
+                    let current = walker.nextNode();
+                    while (current) {
+                        if (current.nodeValue && current.nodeValue.includes("$")) {
+                            nodes.push(current);
+                        }
+                        current = walker.nextNode();
+                    }
+                    nodes.forEach((textNode) => {
+                        const raw = textNode.nodeValue;
+                        const replaced = raw.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, blockTex, inlineTex) => {
+                            try {
+                                const tex = blockTex || inlineTex;
+                                return katex.renderToString(tex, {
+                                    displayMode: Boolean(blockTex),
+                                    throwOnError: false
+                                });
+                            } catch (_) {
+                                return m.replace(/\$/g, "");
+                            }
+                        });
+                        if (replaced !== raw) {
+                            const span = document.createElement("span");
+                            span.innerHTML = replaced;
+                            textNode.parentNode.replaceChild(span, textNode);
+                        }
+                    });
+                }
+            } catch (_) {
+                // Keep readable text
+            } finally {
+                stripStrayDollarsFromDOM(container);
+            }
+        }
+
+        // Convert Markdown to HTML while protecting $...$ and $$...$$ LaTeX expressions
+        function formatMarkdownWithMath(markdownText) {
+            const cleanedText = cleanMathAndDelimiters(markdownText);
+            const mathTokens = [];
+
+            let protectedStr = cleanedText.replace(/\$\$([\s\S]+?)\$\$/g, (match) => {
+                mathTokens.push(match);
+                return `@@KATEX_TOKEN_${mathTokens.length - 1}@@`;
+            });
+
+            protectedStr = protectedStr.replace(/\$([^$\n]+?)\$/g, (match) => {
+                mathTokens.push(match);
+                return `@@KATEX_TOKEN_${mathTokens.length - 1}@@`;
+            });
+
+            let html = protectedStr;
+            if (typeof marked !== "undefined") {
+                html = marked.parse(protectedStr);
+            } else {
+                html = protectedStr.replace(/\n/g, "<br>");
+            }
+
+            html = html.replace(/@@KATEX_TOKEN_(\d+)@@/g, (_, idx) => {
+                const index = Number(idx);
+                return Object.prototype.hasOwnProperty.call(mathTokens, index) ? mathTokens[index] : "";
+            });
+
+            return html;
+        }
+
+        function copyTextToClipboard(text) {
+            try {
+                const plainText = String(text || "").replace(/\$\$/g, "").replace(/\$/g, "");
+                const textarea = document.createElement("textarea");
+                textarea.value = plainText;
+                textarea.style.position = "fixed";
+                textarea.style.left = "-9999px";
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                const ok = document.execCommand("copy");
+                document.body.removeChild(textarea);
+                showToast(ok ? "Javob nusxalandi" : "Nusxalab bo'lmadi", ok ? "success" : "error");
+            } catch (_) {
+                showToast("Nusxalashda xatolik yuz berdi", "error");
+            }
+        }
+
+        // =========================================================================
+        // 3. BUILT-IN EXACT SOLVER & KNOWLEDGE ENGINE + GEMINI API CLIENT
+        // =========================================================================
+        function formatNum(num) {
+            if (!isFinite(num)) return String(num);
+            if (Math.abs(num) < 1e-12) return "0";
+            if (Math.abs(num - Math.round(num)) < 1e-9) return String(Math.round(num));
+            return String(Number(num.toFixed(4)));
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b !== 0) {
+                const t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        // Safe mathematical expression evaluator (supports +, -, *, /, ^, %, sqrt, parentheses)
+        function safeEvalMath(expr) {
+            try {
+                let s = String(expr || "")
+                    .replace(/,/g, ".")
+                    .replace(/×/g, "*")
+                    .replace(/÷/g, "/")
+                    .replace(/[−–—]/g, "-")
+                    .replace(/√\s*\(([^()]+)\)/g, "Math.sqrt($1)")
+                    .replace(/√\s*(\d+(?:\.\d+)?)/g, "Math.sqrt($1)")
+                    .replace(/\bsqrt\s*\(/gi, "Math.sqrt(")
+                    .replace(/(\d+(?:\.\d+)?)\s*%/g, "($1/100)")
+                    .replace(/\^/g, "**")
+                    .replace(/(\d)\s*\(/g, "$1*(")
+                    .replace(/\)\s*(\d)/g, ")*$1")
+                    .replace(/\)\s*\(/g, ")*(");
+
+                // Validate only safe characters and Math.sqrt
+                const check = s.replace(/Math\.sqrt/g, "");
+                if (!/^[0-9+\-*/().\s*]+$/.test(check)) return null;
+
+                const val = Function(`"use strict"; return (${s});`)();
+                return (typeof val === "number" && isFinite(val)) ? val : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // Fraction arithmetic solver: e.g., "1/2 + 3/4", "5/6 - 1/3", "2/3 * 3/5", "4/5 : 2/5"
+        function solveFractionExpression(rawInput, examMode, grade) {
+            try {
+                const cleaned = String(rawInput).replace(/\s+/g, "").replace(/:/g, "/");
+                const m = cleaned.match(/^([+-]?\d+)\/(\d+)([+\-*/])(\d+)\/(\d+)$/);
+                if (!m) return null;
+
+                const n1 = parseInt(m[1], 10);
+                const d1 = parseInt(m[2], 10);
+                const op = m[3];
+                const n2 = parseInt(m[4], 10);
+                const d2 = parseInt(m[5], 10);
+                if (d1 === 0 || d2 === 0) return null;
+
+                let resN = 0;
+                let resD = 1;
+                let opTex = op;
+                let stepTex = "";
+
+                if (op === "+" || op === "-") {
+                    const commonD = (d1 * d2) / gcd(d1, d2);
+                    const mult1 = commonD / d1;
+                    const mult2 = commonD / d2;
+                    resN = op === "+" ? n1 * mult1 + n2 * mult2 : n1 * mult1 - n2 * mult2;
+                    resD = commonD;
+                    stepTex = `$$\\frac{${n1}}{${d1}} ${op} \\frac{${n2}}{${d2}} = \\frac{${n1 * mult1} ${op} ${n2 * mult2}}{${commonD}} = \\frac{${resN}}{${resD}}$$`;
+                } else if (op === "*") {
+                    resN = n1 * n2;
+                    resD = d1 * d2;
+                    opTex = "\\cdot";
+                    stepTex = `$$\\frac{${n1}}{${d1}} \\cdot \\frac{${n2}}{${d2}} = \\frac{${n1} \\cdot ${n2}}{${d1} \\cdot ${d2}} = \\frac{${resN}}{${resD}}$$`;
+                } else if (op === "/") {
+                    if (n2 === 0) return null;
+                    resN = n1 * d2;
+                    resD = d1 * n2;
+                    opTex = ":";
+                    stepTex = `$$\\frac{${n1}}{${d1}} : \\frac{${n2}}{${d2}} = \\frac{${n1}}{${d1}} \\cdot \\frac{${d2}}{${n2}} = \\frac{${resN}}{${resD}}$$`;
+                }
+
+                if (resD < 0) {
+                    resN = -resN;
+                    resD = -resD;
+                }
+
+                const divisor = gcd(resN, resD);
+                const simpN = resN / divisor;
+                const simpD = resD / divisor;
+                const finalTex = simpD === 1 ? `${simpN}` : `\\frac{${simpN}}{${simpD}}`;
+                const decimalVal = formatNum(simpN / simpD);
+
+                return `### Matematika (${examMode} • ${grade}) — Kasrlar ustida amallar
+
+**Berilgan:**
+$$\\frac{${n1}}{${d1}} ${opTex} \\frac{${n2}}{${d2}}$$
+
+**Formula / Qoida:**
+Qo'shish va ayirishda kasrlar umumiy maxrajga keltiriladi; ko'paytirishda surat suratga, maxraj maxrajga ko'paytiriladi; bo'lishda ikkinchi kasr teskarisiga ko'paytiriladi.
+
+**Yechim:**
+${stepTex}
+${divisor > 1 ? `Qisqartiramiz (${divisor} ga): $$\\frac{${resN}}{${resD}} = ${finalTex}$$` : ""}
+
+**Aniq javob:** $${finalTex}$ ${simpD !== 1 ? `(yoki $${decimalVal}$)` : ""}`;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // Solve quadratic equations: ax^2 + bx + c = 0 (including incomplete forms)
+        function solveQuadratic(rawInput, examMode, grade) {
+            try {
+                const compact = String(rawInput)
+                    .replace(/²/g, "^2")
+                    .replace(/[−–—]/g, "-")
+                    .replace(/\s+/g, "");
+
+                if (!/x\^2/i.test(compact) || !compact.includes("=")) return null;
+
+                const sides = compact.split("=");
+                if (sides.length !== 2) return null;
+
+                // Normalize equation to LHS - RHS = 0
+                const parseSide = (sideStr) => {
+                    let a = 0, b = 0, c = 0;
+                    const normalized = sideStr.replace(/-/g, "+-");
+                    const terms = normalized.split("+").filter(Boolean);
+                    for (const t of terms) {
+                        if (/x\^2$/i.test(t)) {
+                            const coef = t.replace(/x\^2$/i, "");
+                            a += coef === "" || coef === "+" ? 1 : coef === "-" ? -1 : parseFloat(coef);
+                        } else if (/x$/i.test(t)) {
+                            const coef = t.replace(/x$/i, "");
+                            b += coef === "" || coef === "+" ? 1 : coef === "-" ? -1 : parseFloat(coef);
+                        } else {
+                            c += parseFloat(t);
+                        }
+                    }
+                    return { a, b, c };
+                };
+
+                const lhs = parseSide(sides[0]);
+                const rhs = parseSide(sides[1]);
+                const a = lhs.a - rhs.a;
+                const b = lhs.b - rhs.b;
+                const c = lhs.c - rhs.c;
+
+                if ([a, b, c].some((v) => typeof v !== "number" || Number.isNaN(v)) || Math.abs(a) < 1e-12) {
+                    return null;
+                }
+
+                const D = b * b - 4 * a * c;
+                const aDisp = a === 1 ? "" : a === -1 ? "-" : formatNum(a);
+                const bDisp = b === 0 ? "" : `${b > 0 ? " + " : " - "}${Math.abs(b) === 1 ? "" : formatNum(Math.abs(b))}x`;
+                const cDisp = c === 0 ? "" : `${c > 0 ? " + " : " - "}${formatNum(Math.abs(c))}`;
+
+                let steps = `1. Standart ko'rinishga keltiramiz: $${aDisp}x^2${bDisp}${cDisp} = 0$ ($a = ${formatNum(a)}$, $b = ${formatNum(b)}$, $c = ${formatNum(c)}$).\n`;
+                steps += `2. Diskriminantni hisoblaymiz:\n$$D = b^2 - 4ac = (${formatNum(b)})^2 - 4 \\cdot (${formatNum(a)}) \\cdot (${formatNum(c)}) = ${formatNum(b * b)} - (${formatNum(4 * a * c)}) = ${formatNum(D)}$$\n`;
+
+                let answerText = "";
+                if (D > 0) {
+                    const sqrtD = Math.sqrt(D);
+                    const x1 = (-b + sqrtD) / (2 * a);
+                    const x2 = (-b - sqrtD) / (2 * a);
+                    steps += `3. $D > 0$ bo'lgani uchun 2 ta haqiqiy ildiz mavjud ($\\sqrt{${formatNum(D)}} = ${formatNum(sqrtD)}$):\n`;
+                    steps += `$$x_1 = \\frac{-b + \\sqrt{D}}{2a} = \\frac{${formatNum(-b)} + ${formatNum(sqrtD)}}{${formatNum(2 * a)}} = ${formatNum(x1)}$$\n`;
+                    steps += `$$x_2 = \\frac{-b - \\sqrt{D}}{2a} = \\frac{${formatNum(-b)} - ${formatNum(sqrtD)}}{${formatNum(2 * a)}} = ${formatNum(x2)}$$`;
+                    answerText = `$x_1 = ${formatNum(x1)}$; $x_2 = ${formatNum(x2)}$`;
+                } else if (Math.abs(D) < 1e-12) {
+                    const x = -b / (2 * a);
+                    steps += `3. $D = 0$ bo'lgani uchun tenglama 1 ta ildizga ega:\n`;
+                    steps += `$$x = \\frac{-b}{2a} = \\frac{${formatNum(-b)}}{${formatNum(2 * a)}} = ${formatNum(x)}$$`;
+                    answerText = `$x = ${formatNum(x)}$`;
+                } else {
+                    steps += `3. $D = ${formatNum(D)} < 0$ bo'lgani uchun haqiqiy ildizlar mavjud emas.`;
+                    answerText = `Haqiqiy ildizlari yo'q ($\\emptyset$)`;
+                }
+
+                return `### Matematika (${examMode} • ${grade}) — Kvadrat tenglama
+
+**Berilgan:**
+$$${aDisp}x^2${bDisp}${cDisp} = 0$$
+
+**Formula:**
+$$D = b^2 - 4ac, \\qquad x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a}$$
+
+**Yechim:**
+${steps}
+
+**Aniq javob:** ${answerText}`;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // Solve linear equations including parentheses: e.g., 2x + 5 = 15 or 3(x - 2) = 12
+        function solveLinear(rawInput, examMode, grade) {
+            try {
+                let compact = String(rawInput)
+                    .replace(/²/g, "^2")
+                    .replace(/[−–—]/g, "-")
+                    .replace(/\s+/g, "");
+
+                if (compact.includes("^2") || !compact.includes("=") || !/x/i.test(compact)) return null;
+
+                // Expand simple k(ax+b) patterns
+                compact = compact.replace(/([+-]?\d*\.?\d+)\(([^()]+)\)/g, (_, kStr, inner) => {
+                    const k = kStr === "+" ? 1 : kStr === "-" ? -1 : parseFloat(kStr);
+                    const innerNorm = inner.replace(/-/g, "+-");
+                    const parts = innerNorm.split("+").filter(Boolean);
+                    return parts.map((p) => {
+                        if (/x$/i.test(p)) {
+                            const cStr = p.replace(/x$/i, "");
+                            const c = cStr === "" || cStr === "+" ? 1 : cStr === "-" ? -1 : parseFloat(cStr);
+                            const prod = k * c;
+                            return `${prod >= 0 ? "+" : ""}${prod}x`;
+                        } else {
+                            const val = parseFloat(p);
+                            const prod = k * val;
+                            return `${prod >= 0 ? "+" : ""}${prod}`;
+                        }
+                    }).join("");
+                });
+
+                const sides = compact.split("=");
+                if (sides.length !== 2) return null;
+
+                const parseLinearSide = (sideStr) => {
+                    let a = 0, b = 0;
+                    const normalized = sideStr.replace(/-/g, "+-");
+                    const terms = normalized.split("+").filter(Boolean);
+                    for (const t of terms) {
+                        if (/x$/i.test(t)) {
+                            const coef = t.replace(/x$/i, "");
+                            a += coef === "" || coef === "+" ? 1 : coef === "-" ? -1 : parseFloat(coef);
+                        } else {
+                            b += parseFloat(t);
+                        }
+                    }
+                    return { a, b };
+                };
+
+                const lhs = parseLinearSide(sides[0]);
+                const rhs = parseLinearSide(sides[1]);
+                const a = lhs.a - rhs.a;
+                const b = lhs.b - rhs.b;
+
+                if ([a, b].some((v) => typeof v !== "number" || Number.isNaN(v)) || Math.abs(a) < 1e-12) {
+                    return null;
+                }
+
+                const x = -b / a;
+                const rhsConstant = -b;
+
+                return `### Matematika (${examMode} • ${grade}) — Chiziqli tenglama
+
+**Berilgan:**
+$$${rawInput.trim()}$$
+
+**Formula:**
+$$ax + b = 0 \\quad \\Longrightarrow \\quad x = -\\frac{b}{a}$$
+
+**Yechim:**
+1. Noma'lum hadlarni chap tomonga, ozod hadlarni o'ng tomonga o'tkazamiz:
+$$${formatNum(a)}x = ${formatNum(rhsConstant)}$$
+2. Har ikki tomonni $${formatNum(a)}$ ga bo'lamiz:
+$$x = \\frac{${formatNum(rhsConstant)}}{${formatNum(a)}} = ${formatNum(x)}$$
+
+**Aniq javob:** $x = ${formatNum(x)}$`;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // Solve Physics formulas with SI unit conversion (km/soat->m/s, min->s, sm->m, g->kg)
+        function solvePhysicsFormulas(rawText, examMode, grade) {
+            try {
+                const q = String(rawText).replace(/,/g, ".");
+                const ql = q.toLowerCase();
+
+                // Unit converter helper
+                const convertValue = (val, unitRaw) => {
+                    const u = (unitRaw || "").toLowerCase().trim();
+                    if (u === "km") return { si: val * 1000, unit: "m", orig: `${formatNum(val)} km = ${formatNum(val * 1000)} m` };
+                    if (u === "sm" || u === "cm") return { si: val / 100, unit: "m", orig: `${formatNum(val)} sm = ${formatNum(val / 100)} m` };
+                    if (u === "mm") return { si: val / 1000, unit: "m", orig: `${formatNum(val)} mm = ${formatNum(val / 1000)} m` };
+                    if (u === "soat" || u === "h") return { si: val * 3600, unit: "s", orig: `${formatNum(val)} soat = ${formatNum(val * 3600)} s` };
+                    if (u === "min" || u === "daq" || u === "daqiqa") return { si: val * 60, unit: "s", orig: `${formatNum(val)} min = ${formatNum(val * 60)} s` };
+                    if (u === "km/soat" || u === "km/h") return { si: val / 3.6, unit: "m/s", orig: `${formatNum(val)} km/soat = ${formatNum(val / 3.6)} m/s` };
+                    if (u === "g") return { si: val / 1000, unit: "kg", orig: `${formatNum(val)} g = ${formatNum(val / 1000)} kg` };
+                    if (u === "t" || u === "tonna") return { si: val * 1000, unit: "kg", orig: `${formatNum(val)} t = ${formatNum(val * 1000)} kg` };
+                    if (u === "kj") return { si: val * 1000, unit: "J", orig: `${formatNum(val)} kJ = ${formatNum(val * 1000)} J` };
+                    if (u === "kw" || u === "kvt") return { si: val * 1000, unit: "W", orig: `${formatNum(val)} kVt = ${formatNum(val * 1000)} Vt` };
+                    return { si: val, unit: unitRaw || "", orig: null };
+                };
+
+                // 1. Kinematics: s, v, t
+                const sMatch = q.match(/\bs\s*=\s*(\d+(?:\.\d+)?)\s*(km|sm|cm|mm|m)?\b/i);
+                const vMatch = q.match(/\bv\s*=\s*(\d+(?:\.\d+)?)\s*(km\/soat|km\/h|m\/s)?\b/i);
+                const tMatch = q.match(/\bt\s*=\s*(\d+(?:\.\d+)?)\s*(soat|h|min|daq|daqiqa|sek|s)?\b/i);
+
+                if (sMatch && tMatch && !vMatch) {
+                    const sRaw = parseFloat(sMatch[1]);
+                    const sUnitRaw = sMatch[2] || "km";
+                    const tRaw = parseFloat(tMatch[1]);
+                    const tUnitRaw = tMatch[2] || "soat";
+
+                    if (tRaw > 0) {
+                        // Keep natural km/soat if both are km and soat, otherwise convert to SI (m/s)
+                        if (sUnitRaw.toLowerCase() === "km" && (tUnitRaw.toLowerCase() === "soat" || tUnitRaw.toLowerCase() === "h")) {
+                            const vKmH = sRaw / tRaw;
+                            const vMS = (sRaw * 1000) / (tRaw * 3600);
+                            return `### Fizika (${examMode} • ${grade}) — Tezlikni topish
+
+**Berilgan:**
+- Yo'l: $s = ${formatNum(sRaw)}\\text{ km}$
+- Vaqt: $t = ${formatNum(tRaw)}\\text{ soat}$
+- Topish kerak: $v = ?$
+
+**Formula:**
+$$v = \\frac{s}{t}$$
+
+**Yechim:**
+$$v = \\frac{${formatNum(sRaw)}\\text{ km}}{${formatNum(tRaw)}\\text{ soat}} = ${formatNum(vKmH)}\\text{ km/soat}$$
+SI sistemasida (m/s da):
+$$v = \\frac{${formatNum(vKmH)}}{3.6} = ${formatNum(vMS)}\\text{ m/s}$$
+
+**Aniq javob:** $v = ${formatNum(vKmH)}\\text{ km/soat}$ (yoki $${formatNum(vMS)}\\text{ m/s}$)`;
+                        } else {
+                            const sConv = convertValue(sRaw, sUnitRaw);
+                            const tConv = convertValue(tRaw, tUnitRaw);
+                            const vSI = sConv.si / tConv.si;
+                            const siNote = [sConv.orig, tConv.orig].filter(Boolean).join("; ");
+                            return `### Fizika (${examMode} • ${grade}) — Tezlikni topish
+
+**Berilgan:**
+- Yo'l: $s = ${formatNum(sRaw)}\\text{ ${sUnitRaw}}$ ${sConv.orig ? `($${formatNum(sConv.si)}\\text{ m}$)` : ""}
+- Vaqt: $t = ${formatNum(tRaw)}\\text{ ${tUnitRaw}}$ ${tConv.orig ? `($${formatNum(tConv.si)}\\text{ s}$)` : ""}
+- Topish kerak: $v = ?$
+
+**Formula:**
+$$v = \\frac{s}{t}$$
+
+**Yechim:**
+${siNote ? `Birliklarni SI ga o'tkazamiz: ${siNote}.\n` : ""}$$v = \\frac{${formatNum(sConv.si)}}{${formatNum(tConv.si)}} = ${formatNum(vSI)}\\text{ m/s}$$
+
+**Aniq javob:** $v = ${formatNum(vSI)}\\text{ m/s}$`;
+                        }
+                    }
+                }
+
+                if (sMatch && vMatch && !tMatch) {
+                    const sRaw = parseFloat(sMatch[1]);
+                    const sUnitRaw = sMatch[2] || "km";
+                    const vRaw = parseFloat(vMatch[1]);
+                    const vUnitRaw = vMatch[2] || "km/soat";
+
+                    if (vRaw > 0) {
+                        if (sUnitRaw.toLowerCase() === "km" && (vUnitRaw.toLowerCase() === "km/soat" || vUnitRaw.toLowerCase() === "km/h")) {
+                            const t = sRaw / vRaw;
+                            return `### Fizika (${examMode} • ${grade}) — Vaqtni topish
+
+**Berilgan:**
+- Yo'l: $s = ${formatNum(sRaw)}\\text{ km}$
+- Tezlik: $v = ${formatNum(vRaw)}\\text{ km/soat}$
+- Topish kerak: $t = ?$
+
+**Formula:**
+$$t = \\frac{s}{v}$$
+
+**Yechim:**
+$$t = \\frac{${formatNum(sRaw)}}{${formatNum(vRaw)}} = ${formatNum(t)}\\text{ soat}$$
+
+**Aniq javob:** $t = ${formatNum(t)}\\text{ soat}$`;
+                        } else {
+                            const sConv = convertValue(sRaw, sUnitRaw);
+                            const vConv = convertValue(vRaw, vUnitRaw);
+                            const tSI = sConv.si / vConv.si;
+                            return `### Fizika (${examMode} • ${grade}) — Vaqtni topish
+
+**Berilgan:**
+- Yo'l: $s = ${formatNum(sConv.si)}\\text{ m}$
+- Tezlik: $v = ${formatNum(vConv.si)}\\text{ m/s}$
+- Topish kerak: $t = ?$
+
+**Formula:**
+$$t = \\frac{s}{v}$$
+
+**Yechim:**
+$$t = \\frac{${formatNum(sConv.si)}}{${formatNum(vConv.si)}} = ${formatNum(tSI)}\\text{ s}$$
+
+**Aniq javob:** $t = ${formatNum(tSI)}\\text{ s}$`;
+                        }
+                    }
+                }
+
+                if (vMatch && tMatch && !sMatch) {
+                    const vRaw = parseFloat(vMatch[1]);
+                    const vUnitRaw = vMatch[2] || "km/soat";
+                    const tRaw = parseFloat(tMatch[1]);
+                    const tUnitRaw = tMatch[2] || "soat";
+
+                    if ((vUnitRaw.toLowerCase() === "km/soat" || vUnitRaw.toLowerCase() === "km/h") && (tUnitRaw.toLowerCase() === "soat" || tUnitRaw.toLowerCase() === "h")) {
+                        const s = vRaw * tRaw;
+                        return `### Fizika (${examMode} • ${grade}) — Bosib o'tilgan yo'lni topish
+
+**Berilgan:**
+- Tezlik: $v = ${formatNum(vRaw)}\\text{ km/soat}$
+- Vaqt: $t = ${formatNum(tRaw)}\\text{ soat}$
+- Topish kerak: $s = ?$
+
+**Formula:**
+$$s = v \\cdot t$$
+
+**Yechim:**
+$$s = ${formatNum(vRaw)} \\cdot ${formatNum(tRaw)} = ${formatNum(s)}\\text{ km}$$
+
+**Aniq javob:** $s = ${formatNum(s)}\\text{ km}$`;
+                    } else {
+                        const vConv = convertValue(vRaw, vUnitRaw);
+                        const tConv = convertValue(tRaw, tUnitRaw);
+                        const sSI = vConv.si * tConv.si;
+                        return `### Fizika (${examMode} • ${grade}) — Bosib o'tilgan yo'lni topish
+
+**Berilgan:**
+- Tezlik: $v = ${formatNum(vConv.si)}\\text{ m/s}$
+- Vaqt: $t = ${formatNum(tConv.si)}\\text{ s}$
+- Topish kerak: $s = ?$
+
+**Formula:**
+$$s = v \\cdot t$$
+
+**Yechim:**
+$$s = ${formatNum(vConv.si)} \\cdot ${formatNum(tConv.si)} = ${formatNum(sSI)}\\text{ m}$$
+
+**Aniq javob:** $s = ${formatNum(sSI)}\\text{ m}$`;
+                    }
+                }
+
+                // 2. Ohm's Law: I, U, R
+                const uMatch = q.match(/\bu\s*=\s*(\d+(?:\.\d+)?)\s*(v|volt)?\b/i);
+                const rMatch = q.match(/\br\s*=\s*(\d+(?:\.\d+)?)\s*(om|ohm)?\b/i);
+                const iMatch = q.match(/\bi\s*=\s*(\d+(?:\.\d+)?)\s*(a|amper)?\b/i);
+
+                if (uMatch && rMatch && !iMatch) {
+                    const u = parseFloat(uMatch[1]);
+                    const r = parseFloat(rMatch[1]);
+                    if (r > 0) {
+                        const i = u / r;
+                        return `### Fizika (${examMode} • ${grade}) — Om qonuni (Tok kuchi)
+
+**Berilgan:**
+- Kuchlanish: $U = ${formatNum(u)}\\text{ V}$
+- Qarshilik: $R = ${formatNum(r)}\\text{ Om}$
+- Topish kerak: $I = ?$
+
+**Formula:**
+$$I = \\frac{U}{R}$$
+
+**Yechim:**
+$$I = \\frac{${formatNum(u)}}{${formatNum(r)}} = ${formatNum(i)}\\text{ A}$$
+
+**Aniq javob:** $I = ${formatNum(i)}\\text{ A}$`;
+                    }
+                }
+
+                if (iMatch && rMatch && !uMatch) {
+                    const i = parseFloat(iMatch[1]);
+                    const r = parseFloat(rMatch[1]);
+                    const u = i * r;
+                    return `### Fizika (${examMode} • ${grade}) — Om qonuni (Kuchlanish)
+
+**Berilgan:**
+- Tok kuchi: $I = ${formatNum(i)}\\text{ A}$
+- Qarshilik: $R = ${formatNum(r)}\\text{ Om}$
+- Topish kerak: $U = ?$
+
+**Formula:**
+$$U = I \\cdot R$$
+
+**Yechim:**
+$$U = ${formatNum(i)} \\cdot ${formatNum(r)} = ${formatNum(u)}\\text{ V}$$
+
+**Aniq javob:** $U = ${formatNum(u)}\\text{ V}$`;
+                }
+
+                if (uMatch && iMatch && !rMatch && !ql.includes("quvvat")) {
+                    const u = parseFloat(uMatch[1]);
+                    const i = parseFloat(iMatch[1]);
+                    if (i > 0) {
+                        const r = u / i;
+                        return `### Fizika (${examMode} • ${grade}) — Om qonuni (Qarshilik)
+
+**Berilgan:**
+- Kuchlanish: $U = ${formatNum(u)}\\text{ V}$
+- Tok kuchi: $I = ${formatNum(i)}\\text{ A}$
+- Topish kerak: $R = ?$
+
+**Formula:**
+$$R = \\frac{U}{I}$$
+
+**Yechim:**
+$$R = \\frac{${formatNum(u)}}{${formatNum(i)}} = ${formatNum(r)}\\text{ Om}$$
+
+**Aniq javob:** $R = ${formatNum(r)}\\text{ Om}$`;
+                    }
+                }
+
+                // 3. Newton's 2nd Law & Kinetic Energy & Gravity Weight
+                const fMatch = q.match(/\bf\s*=\s*(\d+(?:\.\d+)?)\s*(n|nyuton)?\b/i);
+                const mMatch = q.match(/\bm\s*=\s*(\d+(?:\.\d+)?)\s*(kg|g|t|tonna)?\b/i);
+                const aMatch = q.match(/\ba\s*=\s*(\d+(?:\.\d+)?)\s*(m\/s\^2|m\/s²)?\b/i);
+
+                if (mMatch && aMatch && !fMatch) {
+                    const mConv = convertValue(parseFloat(mMatch[1]), mMatch[2] || "kg");
+                    const a = parseFloat(aMatch[1]);
+                    const f = mConv.si * a;
+                    return `### Fizika (${examMode} • ${grade}) — Nyutonning 2-qonuni
+
+**Berilgan:**
+- Massa: $m = ${formatNum(mConv.si)}\\text{ kg}$
+- Tezlanish: $a = ${formatNum(a)}\\text{ m/s}^2$
+- Topish kerak: $F = ?$
+
+**Formula:**
+$$F = m \\cdot a$$
+
+**Yechim:**
+$$F = ${formatNum(mConv.si)} \\cdot ${formatNum(a)} = ${formatNum(f)}\\text{ N}$$
+
+**Aniq javob:** $F = ${formatNum(f)}\\text{ N}$`;
+                }
+
+                if (fMatch && mMatch && !aMatch) {
+                    const f = parseFloat(fMatch[1]);
+                    const mConv = convertValue(parseFloat(mMatch[1]), mMatch[2] || "kg");
+                    if (mConv.si > 0) {
+                        const a = f / mConv.si;
+                        return `### Fizika (${examMode} • ${grade}) — Nyutonning 2-qonuni
+
+**Berilgan:**
+- Kuch: $F = ${formatNum(f)}\\text{ N}$
+- Massa: $m = ${formatNum(mConv.si)}\\text{ kg}$
+- Topish kerak: $a = ?$
+
+**Formula:**
+$$a = \\frac{F}{m}$$
+
+**Yechim:**
+$$a = \\frac{${formatNum(f)}}{${formatNum(mConv.si)}} = ${formatNum(a)}\\text{ m/s}^2$$
+
+**Aniq javob:** $a = ${formatNum(a)}\\text{ m/s}^2$`;
+                    }
+                }
+
+                // Kinetic energy Ek = m * v^2 / 2
+                if (mMatch && vMatch && (ql.includes("kinetik") || ql.includes("energiya") || ql.includes("ek"))) {
+                    const mConv = convertValue(parseFloat(mMatch[1]), mMatch[2] || "kg");
+                    const vConv = convertValue(parseFloat(vMatch[1]), vMatch[2] || "m/s");
+                    const ek = (mConv.si * vConv.si * vConv.si) / 2;
+                    return `### Fizika (${examMode} • ${grade}) — Kinetik energiya
+
+**Berilgan:**
+- Massa: $m = ${formatNum(mConv.si)}\\text{ kg}$
+- Tezlik: $v = ${formatNum(vConv.si)}\\text{ m/s}$
+- Topish kerak: $E_k = ?$
+
+**Formula:**
+$$E_k = \\frac{m \\cdot v^2}{2}$$
+
+**Yechim:**
+$$E_k = \\frac{${formatNum(mConv.si)} \\cdot (${formatNum(vConv.si)})^2}{2} = \\frac{${formatNum(mConv.si * vConv.si * vConv.si)}}{2} = ${formatNum(ek)}\\text{ J}$$
+
+**Aniq javob:** $E_k = ${formatNum(ek)}\\text{ J}$`;
+                }
+
+                return null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        // Built-in Uzbek Knowledge & Formula Fallback Engine
+        function buildFallbackAnswer(query, examMode, grade, subject) {
+            const raw = String(query || "").trim();
+            const q = raw.toLowerCase();
+
+            // 1. Equations & Fractions & Physics
+            const quadAns = solveQuadratic(raw, examMode, grade);
+            if (quadAns) return quadAns;
+
+            const linAns = solveLinear(raw, examMode, grade);
+            if (linAns) return linAns;
+
+            const fracAns = solveFractionExpression(raw, examMode, grade);
+            if (fracAns) return fracAns;
+
+            const physAns = solvePhysicsFormulas(raw, examMode, grade);
+            if (physAns) return physAns;
+
+            // 2. Chemistry: H2O / Water
+            if (q.includes("h2o") || q.includes("h₂o") || (q.includes("suv") && (q.includes("nima") || q.includes("formula") || q.includes("kimyo") || q.includes("massa")))) {
+                return `### Kimyo (${examMode} • ${grade}) — $\\text{H}_2\\text{O}$ (Suv)
+
+**Berilgan:**
+- Kimyoviy formula: $\\text{H}_2\\text{O}$ (2 ta vodorod atomi va 1 ta kislorod atomi)
+- Nisbiy atom massalari: $A_r(\\text{H}) = 1$, $A_r(\\text{O}) = 16$
+
+**Formula:**
+$$M(\\text{H}_2\\text{O}) = 2 \\cdot A_r(\\text{H}) + A_r(\\text{O})$$
+
+**Yechim:**
+$$M(\\text{H}_2\\text{O}) = 2 \\cdot 1 + 16 = 18\\text{ g/mol}$$
+- Kimyoviy bog'lanish turi: **kovalent qutbli bog'**.
+- Oddiy sharoitda rangsiz, hidsiz va ta'msiz suyuqlik; muzlash harorati $0^\\circ\\text{C}$, qaynash harorati $100^\\circ\\text{C}$.
+
+**Aniq javob:** $\\text{H}_2\\text{O}$ — suvning kimyoviy formulasi, molyar massasi $18\\text{ g/mol}$.`;
+            }
+
+            // 3. Geometry: Pythagorean theorem & right triangle
+            if (q.includes("pifagor") || (q.includes("katet") && (q.includes("gipotenuza") || q.includes("yuza") || q.includes("yuz")))) {
+                const nums = raw.match(/\d+(?:[.,]\d+)?/g);
+                if (nums && nums.length >= 2) {
+                    const a = parseFloat(nums[0].replace(",", "."));
+                    const b = parseFloat(nums[1].replace(",", "."));
+                    if (a > 0 && b > 0) {
+                        const c = Math.sqrt(a * a + b * b);
+                        const area = (a * b) / 2;
+                        return `### Geometriya (${examMode} • ${grade}) — Pifagor teoremasi
+
+**Berilgan:**
+- Birinchi katet: $a = ${formatNum(a)}\\text{ sm}$
+- Ikkinchi katet: $b = ${formatNum(b)}\\text{ sm}$
+- Topish kerak: gipotenuza $c = ?$ va yuza $S = ?$
+
+**Formula:**
+$$c = \\sqrt{a^2 + b^2}, \\qquad S = \\frac{a \\cdot b}{2}$$
+
+**Yechim:**
+$$c = \\sqrt{${formatNum(a)}^2 + ${formatNum(b)}^2} = \\sqrt{${formatNum(a * a)} + ${formatNum(b * b)}} = \\sqrt{${formatNum(a * a + b * b)}} = ${formatNum(c)}\\text{ sm}$$
+$$S = \\frac{${formatNum(a)} \\cdot ${formatNum(b)}}{2} = ${formatNum(area)}\\text{ sm}^2$$
+
+**Aniq javob:** Gipotenuza $c = ${formatNum(c)}\\text{ sm}$, yuza $S = ${formatNum(area)}\\text{ sm}^2$.`;
+                    }
+                }
+            }
+
+            // 4. Geometry: Circle area & circumference
+            if ((q.includes("doira") || q.includes("aylana")) && (q.includes("radius") || /\br\s*=/.test(q))) {
+                const rMatch = raw.match(/(?:r\s*=\s*|radius[i]?\s*)(\d+(?:[.,]\d+)?)/i);
+                if (rMatch) {
+                    const r = parseFloat(rMatch[1].replace(",", "."));
+                    if (r > 0) {
+                        const length = 2 * Math.PI * r;
+                        const area = Math.PI * r * r;
+                        return `### Geometriya (${examMode} • ${grade}) — Aylana uzunligi va doira yuzi
+
+**Berilgan:**
+- Radius: $r = ${formatNum(r)}\\text{ sm}$, $\\pi \\approx 3.14$
+
+**Formula:**
+$$L = 2\\pi r, \\qquad S = \\pi r^2$$
+
+**Yechim:**
+$$L = 2 \\cdot 3.14 \\cdot ${formatNum(r)} \\approx ${formatNum(2 * 3.14 * r)}\\text{ sm} \\quad (${formatNum(2 * r)}\\pi\\text{ sm})$$
+$$S = 3.14 \\cdot (${formatNum(r)})^2 \\approx ${formatNum(3.14 * r * r)}\\text{ sm}^2 \\quad (${formatNum(r * r)}\\pi\\text{ sm}^2)$$
+
+**Aniq javob:** Uzunligi $L = ${formatNum(2 * r)}\\pi\\text{ sm}$ ($\\approx ${formatNum(length)}\\text{ sm}$), yuzi $S = ${formatNum(r * r)}\\pi\\text{ sm}^2$ ($\\approx ${formatNum(area)}\\text{ sm}^2$).`;
+                    }
+                }
+            }
+
+            // 5. Percentage calculations: "A ning p%"
+            const pctMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(?:ning|dan|sonining)\s*(\d+(?:[.,]\d+)?)\s*%/i);
+            if (pctMatch) {
+                const baseVal = parseFloat(pctMatch[1].replace(",", "."));
+                const pctVal = parseFloat(pctMatch[2].replace(",", "."));
+                const resultVal = (baseVal * pctVal) / 100;
+                return `### Matematika (${examMode} • ${grade}) — Sonning foizini topish
+
+**Berilgan:**
+- Asosiy son: $A = ${formatNum(baseVal)}$
+- Foiz: $p = ${formatNum(pctVal)}\\%$
+
+**Formula:**
+$$X = \\frac{A \\cdot p}{100}$$
+
+**Yechim:**
+$$X = \\frac{${formatNum(baseVal)} \\cdot ${formatNum(pctVal)}}{100} = ${formatNum(resultVal)}$$
+
+**Aniq javob:** ${formatNum(resultVal)}`;
+            }
+
+            // 6. Pure arithmetic expression evaluation
+            const evalResult = safeEvalMath(raw);
+            if (evalResult !== null && /[+\-*/^%√]|sqrt/i.test(raw)) {
+                const displayExpr = raw.replace(/\*\*/g, "^");
+                return `### Matematika (${examMode} • ${grade}) — Arifmetik hisoblash
+
+**Berilgan:**
+$$${displayExpr}$$
+
+**Formula / Qoida:**
+Amallar tartibi: avval qavs ichi va daraja/ildiz, so'ng ko'paytirish va bo'lish, oxirida qo'shish va ayirish.
+
+**Yechim:**
+$$${displayExpr} = ${formatNum(evalResult)}$$
+
+**Aniq javob:** ${formatNum(evalResult)}`;
+            }
+
+            // 7. Biology: Photosynthesis
+            if (q.includes("fotosintez")) {
+                return `### Biologiya (${examMode} • ${grade}) — Fotosintez jarayoni
+
+**Berilgan:**
+- Yшил o'simliklarning xloroplastlarida yorug'lik energiyasi ishtirokida organik modda (glyukoza) hosil bo'lishi.
+
+**Formula:**
+$$6\\text{CO}_2 + 6\\text{H}_2\\text{O} \\xrightarrow{\\text{yorug'lik, xlorofill}} \\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\text{O}_2\\uparrow$$
+
+**Yechim / Tushuntirish:**
+1. O'simlik barglari havodan karbonat angidrid ($\\text{CO}_2$), ildizlari orqali tuproqdan suv ($\\text{H}_2\\text{O}$) oladi.
+2. Quyosh nuri va xlorofill pigmenti yordamida glyukoza ($\\text{C}_6\\text{H}_{12}\\text{O}_6$) sintezlanadi va atmosferaga kislorod ($\\text{O}_2$) ajralib chiqadi.
+
+**Aniq javob:** Fotosintez — yorug'lik energiyasi yordamida $\\text{CO}_2$ va $\\text{H}_2\\text{O}$ dan glyukoza ($\\text{C}_6\\text{H}_{12}\\text{O}_6$) hamda kislorod ($\\text{O}_2$) hosil bo'lish jarayoni.`;
+            }
+
+            // 8. History: Amir Temur
+            if (q.includes("amir temur")) {
+                return `### Tarix (${examMode} • ${grade}) — Amir Temur (1336–1405)
+
+**Asosiy ma'lumotlar:**
+- **Tug'ilgan sanasi va joyi:** 1336-yil 9-aprel, Kesh (Shahrisabz) yaqinidagi Xo'ja Ilg'or qishlog'i.
+- **Hukmronlik yillari:** 1370–1405-yillar (poytaxti — Samarqand).
+- **Asosiy xizmatlari:** Movarounnahrni mo'g'ullar zulmidan ozod qilib, markazlashgan qudratli saltanat barpo etdi; ilm-fan, me'morchilik va savdoni rivojlantirdi ("Temur tuzuklari").
+
+**Aniq javob:** Amir Temur 1336-yil 9-aprelda tug'ilgan, 1370–1405-yillarda hukmronlik qilgan.`;
+            }
+
+            // 9. Honest notice when internet/AI service is unreachable for open-ended text/image tasks
+            return `### ${subject} (${examMode} • ${grade}) — Tarmoq holati haqida eslatma
+
+Hozircha AI serveri bilan ulanishda vaqtinchalik uzilish yuz berdi. Noto'g'ri taxminiy javob bermaslik uchun ushbu murakkab matnli yoki rasmli savolga javob shakllantirilmadi.
+
+**Nima qilish kerak?**
+1. Internet aloqasini tekshirib, savolni **qayta yuboring**.
+2. Agar savol matematik yoki fizik masala bo'lsa, uni aniq ko'rinishda yozing (masalan: \`2x^2 - 5x + 2 = 0\` yoki \`s = 120 km, t = 2 soat\`) — ichki kalkulyator darhol 100% aniq hisoblab beradi.`;
+        }
+
+        // Call Gemini API across configured models with exponential backoff & strict verification
+        async function callGeminiWithRetry(payload, maxRetries = 2) {
+            for (const model of GEMINI_MODELS) {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                let waitMs = 650;
+
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!res.ok) {
+                            throw new Error(`HTTP_${res.status}`);
+                        }
+
+                        const data = await res.json();
+                        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (typeof text === "string" && text.trim().length > 0) {
+                            return text.trim();
+                        }
+                        throw new Error("EMPTY_TEXT");
+                    } catch (_) {
+                        if (attempt < maxRetries) {
+                            await new Promise((resolve) => setTimeout(resolve, waitMs));
+                            waitMs *= 2;
+                        }
+                    }
+                }
+            }
+            throw new Error("GEMINI_UNAVAILABLE");
+        }
+
+        // =========================================================================
+        // 4. AI USTOZ CHAT HANDLERS & IMAGE UPLOAD / PASTE
+        // =========================================================================
+        function setExamMode(mode) {
+            appState.examMode = mode;
+            document.querySelectorAll(".exam-chip").forEach((chip) => {
+                const active = chip.dataset.exam === mode;
+                chip.classList.toggle("bg-skybrand-400", active);
+                chip.classList.toggle("text-white", active);
+                chip.classList.toggle("shadow-sm", active);
+                chip.classList.toggle("text-slate-600", !active);
+                chip.classList.toggle("hover:text-slate-900", !active);
+            });
+            showToast(`Rejim: ${mode}`);
+        }
+
+        function setSubject(subject) {
+            appState.subject = subject;
+            document.querySelectorAll(".subject-chip").forEach((chip) => {
+                const active = chip.dataset.subject === subject;
+                if (active) {
+                    chip.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+                    chip.classList.add("bg-skybrand-400", "text-white", "shadow-sm");
+                } else {
+                    chip.classList.remove("bg-skybrand-400", "text-white", "shadow-sm");
+                    chip.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+                }
+            });
+            showToast(`Fan: ${subject}`);
+        }
+
+        function handleGradeChange(gradeValue) {
+            appState.grade = gradeValue;
+            showToast(`Sinf: ${gradeValue}`);
+        }
+
+        function triggerImagePicker() {
+            const fileInput = document.getElementById("image-upload-input");
+            if (fileInput) fileInput.click();
+        }
+
+        function attachImageFile(file) {
+            try {
+                if (!file || !file.type || !file.type.startsWith("image/")) {
+                    showToast("Faqat rasm faylini tanlang", "error");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const dataUrl = String(ev.target?.result || "");
+                    const parts = dataUrl.split(",");
+                    if (parts.length === 2) {
+                        appState.attachedImageBase64 = parts[1];
+                        appState.attachedImageMimeType = file.type;
+                        const thumb = document.getElementById("image-preview-thumb");
+                        const wrapper = document.getElementById("image-preview-wrapper");
+                        if (thumb) thumb.src = dataUrl;
+                        if (wrapper) wrapper.classList.remove("hidden");
+                        showToast("Rasm biriktirildi", "success");
+                    }
+                };
+                reader.onerror = () => {
+                    showToast("Rasmni o'qishda xatolik yuz berdi", "error");
+                };
+                reader.readAsDataURL(file);
+            } catch (_) {
+                showToast("Rasm yuklashda xatolik yuz berdi", "error");
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event?.target?.files?.[0];
+            if (file) attachImageFile(file);
+            if (event?.target) event.target.value = "";
+        }
+
+        function handlePasteImage(event) {
+            try {
+                const items = event?.clipboardData?.items;
+                if (!items) return;
+                for (let i = 0; i < items.length; i++) {
+                    const item = items[i];
+                    if (item.type && item.type.startsWith("image/")) {
+                        const file = item.getAsFile();
+                        if (file) {
+                            attachImageFile(file);
+                            event.preventDefault();
+                            break;
+                        }
+                    }
+                }
+            } catch (_) {
+                // Ignore clipboard errors
+            }
+        }
+
+        function removeAttachedImage() {
+            appState.attachedImageBase64 = null;
+            appState.attachedImageMimeType = null;
+            const thumb = document.getElementById("image-preview-thumb");
+            const wrapper = document.getElementById("image-preview-wrapper");
+            if (thumb) thumb.src = "";
+            if (wrapper) wrapper.classList.add("hidden");
+        }
+
+        function autoResizeTextarea(textarea) {
+            if (!textarea) return;
+            textarea.style.height = "auto";
+            textarea.style.height = Math.min(textarea.scrollHeight, 144) + "px";
+        }
+
+        function handleEnterKey(event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                const form = document.getElementById("chat-form");
+                if (form) {
+                    if (typeof form.requestSubmit === "function") form.requestSubmit();
+                    else handleChatSubmit(event);
+                }
+            }
+        }
+
+        function sendQuickPrompt(promptText) {
+            const input = document.getElementById("chat-input");
+            if (!input) return;
+            input.value = promptText;
+            autoResizeTextarea(input);
+            const form = document.getElementById("chat-form");
+            if (form) {
+                if (typeof form.requestSubmit === "function") form.requestSubmit();
+                else handleChatSubmit(new Event("submit"));
+            }
+        }
+
+        function clearChat() {
+            appState.chatHistory = [];
+            removeAttachedImage();
+            const messagesEl = document.getElementById("chat-messages");
+            const welcomeEl = document.getElementById("welcome-screen");
+            if (messagesEl) {
+                Array.from(messagesEl.children).forEach((child) => {
+                    if (child.id !== "welcome-screen") {
+                        child.remove();
+                    }
+                });
+            }
+            if (welcomeEl) welcomeEl.classList.remove("hidden");
+            showToast("Suhbat tozalandi");
+        }
+
+        function appendUserBubble(text, imgSrc) {
+            const welcomeEl = document.getElementById("welcome-screen");
+            if (welcomeEl) welcomeEl.classList.add("hidden");
+
+            const messagesEl = document.getElementById("chat-messages");
+            if (!messagesEl) return;
+
+            const row = document.createElement("div");
+            row.className = "flex justify-end max-w-4xl mx-auto";
+
+            const bubble = document.createElement("div");
+            bubble.className = "bg-gradient-to-br from-skybrand-400 to-skybrand-600 text-white px-4 py-3 rounded-2xl rounded-br-sm max-w-[85%] sm:max-w-[75%] shadow-sm text-sm sm:text-base whitespace-pre-wrap leading-relaxed space-y-2";
+
+            if (imgSrc) {
+                const img = document.createElement("img");
+                img.src = imgSrc;
+                img.alt = "Yuklangan savol rasmi";
+                img.className = "max-h-52 rounded-xl border border-white/30 object-contain";
+                bubble.appendChild(img);
+            }
+
+            if (text) {
+                const textDiv = document.createElement("div");
+                textDiv.textContent = text;
+                bubble.appendChild(textDiv);
+            }
+
+            row.appendChild(bubble);
+            messagesEl.appendChild(row);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function showTypingBubble() {
+            const messagesEl = document.getElementById("chat-messages");
+            if (!messagesEl || document.getElementById("ai-typing-row")) return;
+
+            const row = document.createElement("div");
+            row.id = "ai-typing-row";
+            row.className = "flex items-start gap-3 max-w-4xl mx-auto";
+
+            row.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-skybrand-100 text-skybrand-600 flex items-center justify-center shrink-0 mt-1 font-bold text-xs">
+                    AI
+                </div>
+                <div class="bg-white border border-slate-200/80 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-skybrand-400 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-skybrand-400 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-skybrand-400 typing-dot"></span>
+                </div>
+            `;
+
+            messagesEl.appendChild(row);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function hideTypingBubble() {
+            const row = document.getElementById("ai-typing-row");
+            if (row && row.parentNode) row.parentNode.removeChild(row);
+        }
+
+        function appendAIBubble(markdownText, allowCurrency = false) {
+            const messagesEl = document.getElementById("chat-messages");
+            if (!messagesEl) return;
+
+            const cleanText = cleanMathAndDelimiters(markdownText, allowCurrency);
+
+            const row = document.createElement("div");
+            row.className = "flex items-start gap-3 max-w-4xl mx-auto";
+
+            const avatar = document.createElement("div");
+            avatar.className = "w-8 h-8 rounded-xl bg-gradient-to-br from-skybrand-400 to-skybrand-600 text-white flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-sm";
+            avatar.textContent = "AI";
+
+            const card = document.createElement("div");
+            card.className = "bg-white border border-slate-200/80 px-4 sm:px-5 py-3.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[90%] sm:max-w-[82%] text-sm sm:text-base text-slate-800";
+
+            const prose = document.createElement("div");
+            prose.className = "ai-prose";
+            prose.innerHTML = formatMarkdownWithMath(cleanText, allowCurrency);
+            renderKaTeXInElement(prose, allowCurrency);
+
+            const footer = document.createElement("div");
+            footer.className = "mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-400";
+
+            const metaSpan = document.createElement("span");
+            metaSpan.textContent = `Ustoz AI • ${appState.examMode} • ${appState.grade} (${appState.subject})`;
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "inline-flex items-center gap-1 text-slate-500 hover:text-skybrand-600 font-medium px-2 py-0.5 rounded-lg hover:bg-skybrand-50 transition-colors";
+            copyBtn.textContent = "Nusxalash";
+            copyBtn.onclick = () => copyTextToClipboard(cleanText);
+
+            footer.appendChild(metaSpan);
+            footer.appendChild(copyBtn);
+
+            card.appendChild(prose);
+            card.appendChild(footer);
+            row.appendChild(avatar);
+            row.appendChild(card);
+            messagesEl.appendChild(row);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        async function handleChatSubmit(event) {
+            if (event && typeof event.preventDefault === "function") {
+                event.preventDefault();
+            }
+            if (appState.isGenerating) return;
+
+            const input = document.getElementById("chat-input");
+            const sendBtn = document.getElementById("send-btn");
+            const thumb = document.getElementById("image-preview-thumb");
+
+            const userText = input ? input.value.trim() : "";
+            const hasImage = Boolean(appState.attachedImageBase64);
+
+            if (!userText && !hasImage) return;
+
+            const imgBase64 = appState.attachedImageBase64;
+            const imgMime = appState.attachedImageMimeType || "image/png";
+            const previewSrc = hasImage && thumb ? thumb.src : null;
+            const promptText = userText || "Rasmdagi BSB/CHSB savolini diqqat bilan o'qib, 100% aniq yechib bering.";
+
+            if (input) {
+                input.value = "";
+                autoResizeTextarea(input);
+            }
+            removeAttachedImage();
+
+            appState.isGenerating = true;
+            if (sendBtn) sendBtn.disabled = true;
+
+            appendUserBubble(promptText, previewSrc);
+            showTypingBubble();
+
+            const userParts = [{ text: promptText }];
+            if (hasImage && imgBase64) {
+                userParts.push({
+                    inlineData: {
+                        mimeType: imgMime,
+                        data: imgBase64
+                    }
+                });
+            }
+
+            appState.chatHistory.push({ role: "user", parts: userParts });
+
+            const systemInstruction = `Sen "Ustoz AI" — O'zbekiston maktab o'quvchilari (5-11 sinflar) uchun BSB, CHSB va uy vazifalariga 100% aniq javob beruvchi tajribali ustozsan.
+Kontekst: Rejim = ${appState.examMode}, Sinf = ${appState.grade}, Fan = ${appState.subject}.
+MAJBURIY QOIDALAR:
+1. Savoldagi barcha sonlar, o'lchov birliklari va shartlarni diqqat bilan o'qi.
+2. Har bir arifmetik, algebraik, fizik yoki kimyoviy hisob-kitobni ichingda ikki marta tekshir (self-verification) va faqat 100% to'g'ri yakuniy natijani yoz.
+3. Hech qachon taxmin qilma! Agar yuklangan rasm xira yoki o'qib bo'lmaydigan darajada bo'lsa, taxmin qilish o'rniga aniqroq rasm yuklashni so'ra.
+4. Faqat ravon va adabiy o'zbek tilida javob yoz.
+5. Formulalarni KaTeX/LaTeX formatida yoz: alohida qatordagi formulalar uchun $$...$$, matn ichidagilar uchun $...$. Oddiy raqamlar yoki o'lchov birliklari yoniga ortiqcha $ belgisini QO'YMA (masalan, 10$ deb yozma, 10 deb yoz).
+6. Masalalarni quyidagi aniq tuzilmada yoz:
+   **Berilgan:** (shartlar va SI birliklari)
+   **Formula / Qoida:** (tegishli formula yoki qoida)
+   **Yechim:** (bosqichma-bosqich hisoblash)
+   **Aniq javob:** (yakuniy aniq natija yoki test variantining harfi A/B/C/D)`;
+
+            try {
+                const reply = await callGeminiWithRetry({
+                    contents: appState.chatHistory.slice(-8),
+                    systemInstruction: {
+                        parts: [{ text: systemInstruction }]
+                    },
+                    generationConfig: {
+                        temperature: 0.05,
+                        topP: 0.8
+                    }
+                });
+                hideTypingBubble();
+                appendAIBubble(reply);
+                appState.chatHistory.push({ role: "model", parts: [{ text: reply }] });
+            } catch (_) {
+                hideTypingBubble();
+                const fallback = buildFallbackAnswer(promptText, appState.examMode, appState.grade, appState.subject);
+                appendAIBubble(fallback);
+                appState.chatHistory.push({ role: "model", parts: [{ text: fallback }] });
+            } finally {
+                appState.isGenerating = false;
+                if (sendBtn) sendBtn.disabled = false;
+                if (input) input.focus();
+            }
+        }
+
+        // =========================================================================
+        // 5. QUICK TEST GENERATOR (5 QUESTIONS, GRADING & EXPLANATIONS)
+        // =========================================================================
+        function fillQuizTopic(topic) {
+            const topicInput = document.getElementById("quiz-topic");
+            if (topicInput) topicInput.value = topic;
+        }
+
+        function buildFallbackQuiz(topic, difficulty) {
+            const safeTopic = topic || "Umumiy fanlar";
+            return [
+                {
+                    question: `"${safeTopic}" mavzusini o'rganishda eng to'g'ri yondashuv qaysi?`,
+                    options: [
+                        "Asosiy qoidalarni tushunish va misollar ishlash",
+                        "Faqat matnni yodlab olish",
+                        "Mavzudagi savollarni tashlab ketish",
+                        "Boshqa fan formulalarini aralashtirish"
+                    ],
+                    correctIndex: 0,
+                    explanation: `"${safeTopic}" (${difficulty}) bo'yicha bilimni mustahkamlash uchun qoidani tushunib, amaliy masalalar yechish eng samarali usuldir.`
+                },
+                {
+                    question: "Suvning kimyoviy formulasi va molyar massasi qaysi javobda to'g'ri berilgan?",
+                    options: [
+                        "$\\text{CO}_2$ — $44\\text{ g/mol}$",
+                        "$\\text{H}_2\\text{O}$ — $18\\text{ g/mol}$",
+                        "$\\text{NaCl}$ — $58.5\\text{ g/mol}$",
+                        "$\\text{O}_2$ — $16\\text{ g/mol}$"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Suv molekulasining formulasi $\\text{H}_2\\text{O}$, molyar massasi $M = 2 \\cdot 1 + 16 = 18\\text{ g/mol}$."
+                },
+                {
+                    question: "Tekis harakatda bosib o'tilgan yo'l $s$ va vaqt $t$ ma'lum bo'lsa, tezlik $v$ qanday topiladi?",
+                    options: [
+                        "$v = s \\cdot t$",
+                        "$v = \\frac{t}{s}$",
+                        "$v = \\frac{s}{t}$",
+                        "$v = s - t$"
+                    ],
+                    correctIndex: 2,
+                    explanation: "Tezlik bosib o'tilgan yo'lni sarflangan vaqtga bo'lish orqali topiladi: $v = \\frac{s}{t}$."
+                },
+                {
+                    question: "To'g'ri burchakli uchburchakda katetlari $6\\text{ sm}$ va $8\\text{ sm}$ bo'lsa, gipotenuza nechaga teng?",
+                    options: [
+                        "$10\\text{ sm}$",
+                        "$14\\text{ sm}$",
+                        "$12\\text{ sm}$",
+                        "$8\\text{ sm}$"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Pifagor teoremasiga ko'ra: $c = \\sqrt{6^2 + 8^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10\\text{ sm}$."
+                },
+                {
+                    question: "BSB va CHSB topshiriqlarini yechishda qaysi tartib eng to'g'ri?",
+                    options: [
+                        "Berilgan → Formula → Yechim → Aniq javob",
+                        "Faqat oxirgi raqamni yozish",
+                        "O'lchov birliklarini yozmaslik",
+                        "Shartni o'qimasdan hisoblash"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Berilgan kattaliklar, formula, bosqichma-bosqich yechim va aniq javob yozish yuqori ball olishga yordam beradi."
+                }
+            ];
+        }
+
+        async function generateQuiz(event) {
+            if (event && typeof event.preventDefault === "function") {
+                event.preventDefault();
+            }
+
+            const topicInput = document.getElementById("quiz-topic");
+            const diffSelect = document.getElementById("quiz-difficulty");
+            const loadingEl = document.getElementById("quiz-loading");
+            const containerEl = document.getElementById("quiz-container");
+            const submitBtn = document.getElementById("generate-quiz-btn");
+
+            const topic = topicInput ? topicInput.value.trim() : "";
+            const difficulty = diffSelect ? diffSelect.value : "O'rtacha (7–9 sinf)";
+
+            if (!topic) {
+                showToast("Iltimos, mavzu nomini kiriting", "error");
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            if (loadingEl) loadingEl.classList.remove("hidden");
+            if (containerEl) {
+                containerEl.classList.add("hidden");
+                containerEl.innerHTML = "";
+            }
+            appState.quizAnswers = {};
+
+            const prompt = `"${topic}" mavzusi va "${difficulty}" darajasi bo'yicha o'zbek tilida 5 ta ko'p tanlovli test savoli tuz. Har bir savolda 4 ta variant (options), to'g'ri javob indeksi (correctIndex: 0-3) va qisqa tushuntirish (explanation) bo'lsin.`;
+
+            try {
+                const rawJson = await callGeminiWithRetry({
+                    contents: [{ role: "user", parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "ARRAY",
+                            items: {
+                                type: "OBJECT",
+                                properties: {
+                                    question: { type: "STRING" },
+                                    options: {
+                                        type: "ARRAY",
+                                        items: { type: "STRING" }
+                                    },
+                                    correctIndex: { type: "INTEGER" },
+                                    explanation: { type: "STRING" }
+                                },
+                                required: ["question", "options", "correctIndex", "explanation"]
+                            }
+                        }
+                    }
+                });
+
+                const parsed = JSON.parse(rawJson);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    appState.quizData = parsed.slice(0, 5);
+                } else {
+                    appState.quizData = buildFallbackQuiz(topic, difficulty);
+                }
+            } catch (_) {
+                appState.quizData = buildFallbackQuiz(topic, difficulty);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (loadingEl) loadingEl.classList.add("hidden");
+            }
+
+            renderQuizCards(topic, difficulty);
+        }
+
+        function renderQuizCards(topic, difficulty) {
+            const container = document.getElementById("quiz-container");
+            if (!container) return;
+
+            container.innerHTML = "";
+
+            const banner = document.createElement("div");
+            banner.className = "bg-gradient-to-r from-skybrand-400 to-skybrand-600 text-white p-5 sm:p-6 rounded-3xl shadow-soft flex flex-wrap items-center justify-between gap-4";
+            banner.innerHTML = `
+                <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-skybrand-100">${difficulty}</div>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl mt-0.5">Mavzu: ${topic}</h3>
+                </div>
+                <div id="quiz-score-badge" class="bg-white/20 px-4 py-2 rounded-2xl text-sm font-semibold">
+                    ${appState.quizData.length} ta savol
+                </div>
+            `;
+            container.appendChild(banner);
+
+            const letters = ["A", "B", "C", "D"];
+
+            appState.quizData.forEach((item, qIdx) => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-slate-100 space-y-4";
+
+                const safeOptions = Array.isArray(item.options) ? item.options.slice(0, 4) : [];
+                const optionsMarkup = safeOptions.map((optText, oIdx) => `
+                    <button type="button" onclick="selectQuizAnswer(${qIdx}, ${oIdx})"
+                        class="quiz-choice-${qIdx} w-full text-left p-3.5 sm:p-4 rounded-2xl border border-slate-200 hover:border-skybrand-400 hover:bg-skybrand-50/50 transition-all flex items-center gap-3 text-sm sm:text-base">
+                        <span class="choice-badge w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                            ${letters[oIdx] || oIdx + 1}
+                        </span>
+                        <span class="text-slate-700 font-medium">${optText}</span>
+                    </button>
+                `).join("");
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="px-2.5 py-1 rounded-xl bg-skybrand-50 text-skybrand-600 font-bold text-xs shrink-0 mt-0.5">${qIdx + 1}-savol</span>
+                        <h4 class="font-semibold text-base sm:text-lg text-slate-800 leading-snug">${item.question}</h4>
+                    </div>
+                    <div class="space-y-2.5 pt-1">${optionsMarkup}</div>
+                    <div id="quiz-exp-${qIdx}" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+                `;
+
+                renderKaTeXInElement(card);
+                container.appendChild(card);
+            });
+
+            const submitWrap = document.createElement("div");
+            submitWrap.id = "quiz-grade-wrap";
+            submitWrap.className = "flex justify-end pt-1";
+            submitWrap.innerHTML = `
+                <button type="button" onclick="gradeQuizAnswers()"
+                    class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-skybrand-500 hover:bg-skybrand-600 text-white font-bold text-base shadow-soft active:scale-95 transition-all">
+                    Natijani tekshirish
+                </button>
+            `;
+            container.appendChild(submitWrap);
+
+            container.classList.remove("hidden");
+            container.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function selectQuizAnswer(qIdx, oIdx) {
+            const gradeWrap = document.getElementById("quiz-grade-wrap");
+            if (gradeWrap && gradeWrap.classList.contains("hidden")) return;
+
+            appState.quizAnswers[qIdx] = oIdx;
+
+            document.querySelectorAll(`.quiz-choice-${qIdx}`).forEach((btn, idx) => {
+                const badge = btn.querySelector(".choice-badge");
+                const selected = idx === oIdx;
+                btn.classList.toggle("border-skybrand-500", selected);
+                btn.classList.toggle("bg-skybrand-50", selected);
+                btn.classList.toggle("ring-2", selected);
+                btn.classList.toggle("ring-skybrand-200", selected);
+                btn.classList.toggle("border-slate-200", !selected);
+
+                if (badge) {
+                    badge.classList.toggle("bg-skybrand-500", selected);
+                    badge.classList.toggle("text-white", selected);
+                    badge.classList.toggle("bg-slate-100", !selected);
+                    badge.classList.toggle("text-slate-700", !selected);
+                }
+            });
+        }
+
+        function gradeQuizAnswers() {
+            const total = appState.quizData.length;
+            if (total === 0) return;
+
+            if (Object.keys(appState.quizAnswers).length < total) {
+                showToast(`Barcha ${total} ta savolga variant tanlang`, "error");
+                return;
+            }
+
+            let correctTotal = 0;
+
+            appState.quizData.forEach((item, qIdx) => {
+                const chosen = appState.quizAnswers[qIdx];
+                const correct = Number(item.correctIndex);
+                const isCorrect = chosen === correct;
+                if (isCorrect) correctTotal++;
+
+                document.querySelectorAll(`.quiz-choice-${qIdx}`).forEach((btn, idx) => {
+                    const badge = btn.querySelector(".choice-badge");
+                    btn.classList.remove("ring-2", "ring-skybrand-200", "border-skybrand-500", "bg-skybrand-50", "border-slate-200");
+
+                    if (idx === correct) {
+                        btn.classList.add("border-emerald-500", "bg-emerald-50");
+                        if (badge) {
+                            badge.classList.remove("bg-slate-100", "bg-skybrand-500", "text-slate-700");
+                            badge.classList.add("bg-emerald-500", "text-white");
+                        }
+                    } else if (idx === chosen && !isCorrect) {
+                        btn.classList.add("border-rose-500", "bg-rose-50");
+                        if (badge) {
+                            badge.classList.remove("bg-slate-100", "bg-skybrand-500", "text-slate-700");
+                            badge.classList.add("bg-rose-500", "text-white");
+                        }
+                    } else {
+                        btn.classList.add("border-slate-200");
+                    }
+                });
+
+                const expBox = document.getElementById(`quiz-exp-${qIdx}`);
+                if (expBox) {
+                    expBox.classList.remove("hidden");
+                    expBox.innerHTML = `
+                        <div class="font-bold ${isCorrect ? "text-emerald-700" : "text-rose-700"} mb-1">
+                            ${isCorrect ? "To'g'ri javob" : "Xato javob"}
+                        </div>
+                        <div><strong>Izoh:</strong> ${item.explanation || ""}</div>
+                    `;
+                    renderKaTeXInElement(expBox);
+                }
+            });
+
+            const badge = document.getElementById("quiz-score-badge");
+            if (badge) {
+                const pct = Math.round((correctTotal / total) * 100);
+                badge.textContent = `Natija: ${correctTotal} / ${total} (${pct}%)`;
+                badge.className = "bg-white text-skybrand-700 px-4 py-2 rounded-2xl text-sm font-extrabold shadow-sm";
+            }
+
+            const gradeWrap = document.getElementById("quiz-grade-wrap");
+            if (gradeWrap) gradeWrap.classList.add("hidden");
+
+            showToast(`Natija: ${total} tadan ${correctTotal} ta to'g'ri`, "success");
+        }
+
+        // =========================================================================
+        // 6. POMODORO STUDY TIMER (25 MIN STUDY / 5 MIN BREAK)
+        // =========================================================================
+        const TIMER_CIRCUMFERENCE = 2 * Math.PI * 102;
+
+        function renderTimerUI() {
+            const display = document.getElementById("timer-display");
+            const ring = document.getElementById("timer-progress-ring");
+            const sessionsEl = document.getElementById("completed-sessions");
+
+            const mins = Math.floor(appState.remainingSeconds / 60);
+            const secs = appState.remainingSeconds % 60;
+
+            if (display) {
+                display.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+            }
+
+            if (ring && appState.totalSeconds > 0) {
+                const ratio = appState.remainingSeconds / appState.totalSeconds;
+                ring.setAttribute("stroke-dasharray", String(TIMER_CIRCUMFERENCE));
+                ring.style.strokeDashoffset = String(TIMER_CIRCUMFERENCE * (1 - ratio));
+            }
+
+            if (sessionsEl) {
+                sessionsEl.textContent = `${appState.completedSessions} ta dars`;
+            }
+        }
+
+        function setTimerMode(mode) {
+            pauseTimer();
+            appState.timerMode = mode;
+
+            const studyBtn = document.getElementById("timer-mode-study");
+            const breakBtn = document.getElementById("timer-mode-break");
+            const statusText = document.getElementById("timer-status-text");
+            const ring = document.getElementById("timer-progress-ring");
+
+            if (mode === "study") {
+                appState.totalSeconds = 25 * 60;
+                if (studyBtn) studyBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-skybrand-600 shadow-sm transition-all";
+                if (breakBtn) breakBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+                if (statusText) {
+                    statusText.textContent = "Diqqatni jamlash vaqti";
+                    statusText.className = "text-xs sm:text-sm font-medium text-skybrand-600 mt-1";
+                }
+                if (ring) ring.setAttribute("stroke", "#6FA8DC");
+            } else {
+                appState.totalSeconds = 5 * 60;
+                if (breakBtn) breakBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-skybrand-600 shadow-sm transition-all";
+                if (studyBtn) studyBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+                if (statusText) {
+                    statusText.textContent = "Tanaffus vaqti";
+                    statusText.className = "text-xs sm:text-sm font-medium text-skybrand-600 mt-1";
+                }
+                if (ring) ring.setAttribute("stroke", "#3772ab");
+            }
+
+            appState.remainingSeconds = appState.totalSeconds;
+            renderTimerUI();
+        }
+
+        function startTimer() {
+            if (appState.isTimerRunning) return;
+            appState.isTimerRunning = true;
+
+            const toggleText = document.getElementById("timer-toggle-text");
+            const playIcon = document.getElementById("timer-play-icon");
+            if (toggleText) toggleText.textContent = "To'xtatish";
+            if (playIcon) {
+                playIcon.innerHTML = `<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>`;
+            }
+
+            appState.timerId = setInterval(() => {
+                if (appState.remainingSeconds > 0) {
+                    appState.remainingSeconds -= 1;
+                    renderTimerUI();
+                } else {
+                    pauseTimer();
+                    if (appState.timerMode === "study") {
+                        appState.completedSessions += 1;
+                        renderTimerUI();
+                        showToast("25 daqiqalik dars yakunlandi! 5 daqiqa tanaffus.", "success");
+                        setTimerMode("break");
+                    } else {
+                        showToast("Tanaffus tugadi! Darsni davom ettiramiz.", "info");
+                        setTimerMode("study");
+                    }
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            appState.isTimerRunning = false;
+            if (appState.timerId) {
+                clearInterval(appState.timerId);
+                appState.timerId = null;
+            }
+
+            const toggleText = document.getElementById("timer-toggle-text");
+            const playIcon = document.getElementById("timer-play-icon");
+            if (toggleText) toggleText.textContent = "Boshlash";
+            if (playIcon) {
+                playIcon.innerHTML = `<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>`;
+            }
+        }
+
+        function toggleTimer() {
+            if (appState.isTimerRunning) pauseTimer();
+            else startTimer();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            appState.remainingSeconds = appState.totalSeconds;
+            renderTimerUI();
+        }
+
+        // Initialize on DOM ready
+        document.addEventListener("DOMContentLoaded", () => {
+            renderTimerUI();
+            const welcomeEl = document.getElementById("welcome-screen");
+            if (welcomeEl) renderKaTeXInElement(welcomeEl);
+        });
+    </script>
+</body>
+</html>
